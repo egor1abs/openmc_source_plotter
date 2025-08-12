@@ -22,7 +22,8 @@ if system_openmc_version < min_openmc_version:
     raise ImportError(msg)
 
 
-def sample_initial_particles(this, n_samples: int = 1000, prn_seed: int = None):
+def sample_initial_particles(this, n_samples: int = 1000, prn_seed: int = None,
+                             xs_dir: str = None):
     """smaples particles from the source.
 
     Args:
@@ -57,6 +58,7 @@ def sample_initial_particles(this, n_samples: int = 1000, prn_seed: int = None):
 
         model.export_to_model_xml()
 
+        openmc.config['cross_sections'] = xs_dir
         openmc.lib.init(output=False)
         particles = openmc.lib.sample_external_source(
             n_samples=n_samples, prn_seed=prn_seed
@@ -68,6 +70,7 @@ def sample_initial_particles(this, n_samples: int = 1000, prn_seed: int = None):
 
 def plot_source_energy(
     this,
+    xs_dir,
     figure: plotly.graph_objects.Figure = None,
     n_samples: int = 2000,
     prn_seed: int = 1,
@@ -112,7 +115,7 @@ def plot_source_energy(
             showlegend=True,
         )
 
-    data = sample_initial_particles(this, n_samples, prn_seed)
+    data = sample_initial_particles(this, n_samples, prn_seed, xs_dir)
 
     e_values = [particle.E for particle in data]
 
@@ -141,6 +144,7 @@ def plot_source_energy(
 
 def plot_source_position(
     this: typing.Union[openmc.SourceBase, openmc.Settings, openmc.Model],
+    xs_dir,
     figure=None,
     n_samples: int = 2000,
     prn_seed: int = 1,
@@ -166,7 +170,7 @@ def plot_source_position(
             showlegend=True,
         )
 
-    data = sample_initial_particles(this, n_samples, prn_seed)
+    data = sample_initial_particles(this, n_samples, prn_seed, xs_dir)
 
     text = ["Energy = " + str(particle.E) + " eV" for particle in data]
 
@@ -192,6 +196,7 @@ def plot_source_position(
 
 def plot_source_direction(
     this: typing.Union[openmc.SourceBase, openmc.Settings, openmc.Model],
+    xs_dir,
     figure=None,
     n_samples: int = 2000,
     prn_seed: int = 1,
@@ -213,7 +218,7 @@ def plot_source_direction(
     figure = plotly.graph_objects.Figure()
     figure.update_layout(title="Particle initial directions")
 
-    data = sample_initial_particles(this, n_samples, prn_seed)
+    data = sample_initial_particles(this, n_samples, prn_seed, xs_dir)
 
     biggest_coord = max(
         max([particle.r[0] for particle in data]),
